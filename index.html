@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consulta de Viabilidade — SEPLAN</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --s1: #161b27;
+  --s2: #1e2535;
+  --s3: #252d3d;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8ecf4;
+  --muted: #8b95a8;
+  --accent: #4f7cff;
+  --accent2: rgba(79,124,255,0.12);
+  --green: #3ecf8e;
+  --green-bg: rgba(62,207,142,0.12);
+  --amber: #f5a623;
+  --amber-bg: rgba(245,166,35,0.12);
+  --red: #f04c5a;
+  --red-bg: rgba(240,76,90,0.12);
+  --gray-bg: rgba(139,149,168,0.1);
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+[data-theme="light"] {
+  --bg: #f0f2f7;
+  --s1: #ffffff;
+  --s2: #f5f7fc;
+  --s3: #eaecf3;
+  --border: rgba(0,0,0,0.07);
+  --border2: rgba(0,0,0,0.12);
+  --text: #1a1f2e;
+  --muted: #6b7585;
+  --accent: #3a68f5;
+  --accent2: rgba(58,104,245,0.1);
+  --green: #1d9e62;
+  --green-bg: rgba(29,158,98,0.1);
+  --amber: #c47f0a;
+  --amber-bg: rgba(196,127,10,0.1);
+  --red: #d93545;
+  --red-bg: rgba(217,53,69,0.1);
+  --gray-bg: rgba(100,110,130,0.08);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background .25s, color .25s;
+}
+
+/* HEADER */
+.header {
+  background: var(--s1);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-left { display: flex; align-items: center; gap: 14px; }
+.header-dot {
+  width: 32px; height: 32px;
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+}
+.header-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.header-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.theme-btn {
+  background: var(--s2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  width: 32px; height: 32px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  transition: all .2s;
+}
+.theme-btn:hover { border-color: var(--accent); background: var(--accent2); }
+
+/* MAIN */
+.main { max-width: 740px; margin: 0 auto; padding: 28px 20px 60px; }
+
+/* SECTION CARD */
+.card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+}
+.card-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.step-num {
+  width: 22px; height: 22px;
+  background: var(--accent2);
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: var(--accent);
+  flex-shrink: 0;
+}
+.step-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+
+/* SEARCH */
+.search-wrap { position: relative; }
+.search-input {
+  width: 100%;
+  background: var(--s2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 10px 80px 10px 14px;
+  font-size: 14px;
+  font-family: 'Cabinet Grotesk', sans-serif;
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s;
+}
+.search-input::placeholder { color: var(--muted); }
+.search-input:focus { border-color: var(--accent); }
+.search-count {
+  position: absolute;
+  right: 12px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px; color: var(--muted);
+  pointer-events: none;
+  font-family: 'Space Mono', monospace;
+}
+
+/* DROPDOWN */
+.dropdown {
+  background: var(--s2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  margin-top: 6px;
+  max-height: 230px;
+  overflow-y: auto;
+  display: none;
+}
+.dropdown::-webkit-scrollbar { width: 4px; }
+.dropdown::-webkit-scrollbar-track { background: transparent; }
+.dropdown::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+.drop-item {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background .15s;
+}
+.drop-item:last-child { border-bottom: none; }
+.drop-item:hover { background: var(--s3); }
+.drop-code {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.drop-name { font-size: 13px; color: var(--text); line-height: 1.35; }
+.drop-empty { padding: 14px; font-size: 13px; color: var(--muted); text-align: center; }
+
+/* SELECTED CNAE */
+.selected-box {
+  background: var(--s2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-top: 10px;
+  display: none;
+}
+.sel-code {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.sel-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.sel-bottom { display: flex; align-items: center; justify-content: space-between; }
+.badge {
+  display: inline-flex; align-items: center;
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.badge-cs { background: var(--accent2); color: var(--accent); }
+.badge-al { background: var(--amber-bg); color: var(--amber); }
+.badge-in { background: var(--red-bg); color: var(--red); }
+.badge-ht { background: rgba(139,92,246,.12); color: #8b5cf6; }
+.badge-it { background: var(--green-bg); color: var(--green); }
+.clear-btn {
+  font-size: 12px; color: var(--muted);
+  background: none; border: none; cursor: pointer;
+  transition: color .15s;
+}
+.clear-btn:hover { color: var(--red); }
+
+/* ZONA CHIPS */
+.zona-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+.zona-chip {
+  font-size: 12px; font-weight: 500;
+  padding: 5px 11px;
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  cursor: pointer;
+  background: var(--s2);
+  color: var(--muted);
+  transition: all .15s;
+  font-family: 'Cabinet Grotesk', sans-serif;
+}
+.zona-chip:hover { border-color: var(--accent); color: var(--text); background: var(--s3); }
+.btn-pesquisar {
+  height: 40px; padding: 0 18px;
+  background: var(--accent); border: none;
+  border-radius: var(--radius-sm);
+  color: #fff; font-family: 'Cabinet Grotesk', sans-serif;
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  transition: opacity .15s;
+}
+.btn-pesquisar:hover { opacity: .85; }
+.btn-pesquisar:active { opacity: .7; transform: scale(.98); }
+.zona-chip.active { background: var(--accent2); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+/* RESULT */
+.result-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+  display: none;
+}
+.result-header { margin-bottom: 16px; }
+.result-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+.result-cnae-name { font-size: 15px; font-weight: 600; color: var(--text); }
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.kpi {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+.kpi-value { font-size: 14px; font-weight: 600; color: var(--text); }
+.status-wrap {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.status-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+.status-pill {
+  font-size: 13px; font-weight: 700;
+  padding: 5px 16px;
+  border-radius: 20px;
+}
+.st-permitido { background: var(--green-bg); color: var(--green); }
+.st-permissivel { background: var(--amber-bg); color: var(--amber); }
+.st-proibido { background: var(--red-bg); color: var(--red); }
+.st-nc { background: var(--gray-bg); color: var(--muted); }
+.obs-box {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 11px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.obs-box.obs-green { border-left-color: var(--green); }
+.obs-box.obs-amber { border-left-color: var(--amber); }
+.obs-box.obs-red { border-left-color: var(--red); }
+
+/* PAGE HEADER */
+.page-header { margin-bottom: 24px; }
+.page-header h1 { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.page-header p { font-size: 13px; color: var(--muted); }
+
+/* LEGEND */
+.legend {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 14px;
+}
+.legend-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+.legend-items { display: flex; flex-wrap: wrap; gap: 10px; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="header-dot">S</div>
+    <div>
+      <div class="header-title">SEPLAN · Consulta de Viabilidade</div>
+      <div class="header-sub">Prefeitura de Balneário Piçarras · Plano Diretor Lei 192/2022</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="theme-btn" id="themeBtn" title="Alternar tema">🌙</button>
+  </div>
+</header>
+
+<main class="main">
+  <div class="page-header">
+    <h1>Consulta de Viabilidade — REGIN</h1>
+    <p>Classifique o CNAE da empresa e verifique a situação no zoneamento do terreno.</p>
+  </div>
+
+  <!-- LEGENDA -->
+  <div class="legend">
+    <div class="legend-title">Situações possíveis</div>
+    <div class="legend-items">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Permitido — atividade compatível com a zona</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div> Permissível — admitida com análise e medidas mitigadoras</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div> Proibido — atividade não autorizada na zona</div>
+    </div>
+  </div>
+
+  <!-- PASSO 1 -->
+  <div class="card">
+    <div class="card-label">
+      <div class="step-num">1</div>
+      <div class="step-title">Código CNAE</div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:flex-start;">
+      <div class="search-wrap" style="flex:1">
+        <input type="text" class="search-input" id="searchInput"
+          placeholder="Digite o código (ex: 4711-3/01) ou a atividade..."
+          oninput="buscar(this.value)"
+          onkeydown="if(event.key==='Enter') buscar(this.value)"
+          autocomplete="off" />
+        <span class="search-count" id="searchCount"></span>
+      </div>
+      <button onclick="buscar(document.getElementById('searchInput').value)" class="btn-pesquisar">Pesquisar</button>
+    </div>
+    <div class="dropdown" id="dropdown"></div>
+    <div class="selected-box" id="selectedBox">
+      <div class="sel-code" id="selCode"></div>
+      <div class="sel-name" id="selName"></div>
+      <div class="sel-bottom">
+        <span class="badge" id="selBadge"></span>
+        <button class="clear-btn" onclick="limpar()">× Limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASSO 2 -->
+  <div class="card" id="cardZona" style="display:none">
+    <div class="card-label">
+      <div class="step-num">2</div>
+      <div class="step-title">Zona do terreno</div>
+    </div>
+    <div class="zona-wrap" id="zonaWrap"></div>
+  </div>
+
+  <!-- PASSO 3 -->
+  <div class="card" id="cardArea" style="display:none">
+    <div class="card-label">
+      <div class="step-num">3</div>
+      <div class="step-title">Área construída</div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <div class="search-wrap" style="flex:1">
+        <input type="number" class="search-input" id="areaInput" min="0" step="1"
+          placeholder="Ex: 350"
+          oninput="onAreaChange(this.value)" />
+        <span class="search-count" style="right:12px">m²</span>
+      </div>
+    </div>
+    <div id="tipoPreview" style="display:none; margin-top:10px; padding:10px 14px; background:var(--s2); border:1px solid var(--border2); border-radius:var(--radius-sm); font-size:13px; color:var(--muted); line-height:1.5;"></div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="result-card" id="resultCard">
+    <div class="result-header">
+      <div class="result-label">Resultado da consulta</div>
+      <div class="result-cnae-name" id="rNome"></div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Categoria</div>
+        <div class="kpi-value" id="rTipo"></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Tipo</div>
+        <div class="kpi-value" id="rTipoNum"></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Área construída</div>
+        <div class="kpi-value" id="rArea"></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Zona selecionada</div>
+        <div class="kpi-value" id="rZona"></div>
+      </div>
+    </div>
+    <div class="status-wrap">
+      <span class="status-label">Situação no zoneamento</span>
+      <span class="status-pill" id="rStatus"></span>
+    </div>
+    <div class="obs-box" id="rObs"></div>
+  </div>
+</main>
+
+<script>
+const CNAES = [{"c":"0111-3/01","n":"Cultivo de arroz","u":"Comércio e Serviço"},{"c":"0111-3/02","n":"Cultivo de milho","u":"Comércio e Serviço"},{"c":"0111-3/03","n":"Cultivo de trigo","u":"Comércio e Serviço"},{"c":"0111-3/99","n":"Cultivo de outros cereais não especificados anteriormente","u":"Comércio e Serviço"},{"c":"0112-1/01","n":"Cultivo de algodão herbáceo","u":"Comércio e Serviço"},{"c":"0112-1/02","n":"Cultivo de juta","u":"Comércio e Serviço"},{"c":"0112-1/99","n":"Cultivo de outras fibras de lavoura temporária","u":"Comércio e Serviço"},{"c":"0113-0/00","n":"Cultivo de cana-de-açúcar","u":"Comércio e Serviço"},{"c":"0114-8/00","n":"Cultivo de fumo","u":"Comércio e Serviço"},{"c":"0115-6/00","n":"Cultivo de soja","u":"Comércio e Serviço"},{"c":"0116-4/01","n":"Cultivo de amendoim","u":"Comércio e Serviço"},{"c":"0116-4/02","n":"Cultivo de girassol","u":"Comércio e Serviço"},{"c":"0116-4/03","n":"Cultivo de mamona","u":"Comércio e Serviço"},{"c":"0116-4/99","n":"Cultivo de outras oleaginosas de lavoura temporária","u":"Comércio e Serviço"},{"c":"0119-9/01","n":"Cultivo de abacaxi","u":"Comércio e Serviço"},{"c":"0119-9/02","n":"Cultivo de alho","u":"Comércio e Serviço"},{"c":"0119-9/03","n":"Cultivo de batata-inglesa","u":"Comércio e Serviço"},{"c":"0119-9/04","n":"Cultivo de cebola","u":"Comércio e Serviço"},{"c":"0119-9/05","n":"Cultivo de feijão","u":"Comércio e Serviço"},{"c":"0119-9/06","n":"Cultivo de mandioca","u":"Comércio e Serviço"},{"c":"0119-9/07","n":"Cultivo de melão","u":"Comércio e Serviço"},{"c":"0119-9/08","n":"Cultivo de melancia","u":"Comércio e Serviço"},{"c":"0119-9/09","n":"Cultivo de tomate rasteiro","u":"Comércio e Serviço"},{"c":"0119-9/99","n":"Cultivo de outras plantas de lavoura temporária","u":"Comércio e Serviço"},{"c":"0121-1/01","n":"Horticultura, exceto morango","u":"Comércio e Serviço"},{"c":"0121-1/02","n":"Cultivo de morango","u":"Comércio e Serviço"},{"c":"0122-9/00","n":"Cultivo de flores e plantas ornamentais","u":"Comércio e Serviço"},{"c":"0131-8/00","n":"Cultivo de laranja","u":"Comércio e Serviço"},{"c":"0132-6/00","n":"Cultivo de uva","u":"Comércio e Serviço"},{"c":"0133-4/01","n":"Cultivo de açaí","u":"Comércio e Serviço"},{"c":"0133-4/02","n":"Cultivo de banana","u":"Comércio e Serviço"},{"c":"0133-4/03","n":"Cultivo de caju","u":"Comércio e Serviço"},{"c":"0133-4/04","n":"Cultivo de cítricos, exceto laranja","u":"Comércio e Serviço"},{"c":"0133-4/05","n":"Cultivo de coco-da-baía","u":"Comércio e Serviço"},{"c":"0133-4/06","n":"Cultivo de guaraná","u":"Comércio e Serviço"},{"c":"0133-4/07","n":"Cultivo de maçã","u":"Comércio e Serviço"},{"c":"0133-4/08","n":"Cultivo de mamão","u":"Comércio e Serviço"},{"c":"0133-4/09","n":"Cultivo de maracujá","u":"Comércio e Serviço"},{"c":"0133-4/10","n":"Cultivo de manga","u":"Comércio e Serviço"},{"c":"0133-4/11","n":"Cultivo de pêssego","u":"Comércio e Serviço"},{"c":"0133-4/99","n":"Cultivo de frutas de lavoura permanente","u":"Comércio e Serviço"},{"c":"0134-2/00","n":"Cultivo de café","u":"Comércio e Serviço"},{"c":"0135-1/00","n":"Cultivo de cacau","u":"Comércio e Serviço"},{"c":"0139-3/01","n":"Cultivo de chá-da-índia","u":"Comércio e Serviço"},{"c":"0139-3/02","n":"Cultivo de erva-mate","u":"Comércio e Serviço"},{"c":"0139-3/03","n":"Cultivo de pimenta-do-reino","u":"Comércio e Serviço"},{"c":"0139-3/04","n":"Cultivo de plantas para condimento","u":"Comércio e Serviço"},{"c":"0139-3/05","n":"Cultivo de dendê","u":"Comércio e Serviço"},{"c":"0139-3/06","n":"Cultivo de seringueira","u":"Comércio e Serviço"},{"c":"0139-3/99","n":"Cultivo de outras plantas de lavoura permanente","u":"Comércio e Serviço"},{"c":"0141-5/01","n":"Produção de sementes certificadas","u":"Comércio e Serviço"},{"c":"0141-5/02","n":"Produção de sementes certificadas de forrageiras","u":"Comércio e Serviço"},{"c":"0142-3/00","n":"Produção de mudas e outras formas de propagação vegetal","u":"Comércio e Serviço"},{"c":"0151-2/01","n":"Criação de bovinos para corte","u":"Comércio e Serviço"},{"c":"0151-2/02","n":"Criação de bovinos para leite","u":"Comércio e Serviço"},{"c":"0151-2/03","n":"Criação de bovinos","u":"Comércio e Serviço"},{"c":"0152-1/01","n":"Criação de bufalinos","u":"Comércio e Serviço"},{"c":"0152-1/02","n":"Criação de equinos","u":"Comércio e Serviço"},{"c":"0152-1/03","n":"Criação de asininos e muares","u":"Comércio e Serviço"},{"c":"0153-9/01","n":"Criação de caprinos","u":"Comércio e Serviço"},{"c":"0153-9/02","n":"Criação de ovinos, inclusive para produção de lã","u":"Comércio e Serviço"},{"c":"0154-7/00","n":"Criação de suínos","u":"Comércio e Serviço"},{"c":"0155-5/01","n":"Criação de frangos para corte","u":"Comércio e Serviço"},{"c":"0155-5/02","n":"Produção de pintos de um dia","u":"Comércio e Serviço"},{"c":"0155-5/03","n":"Criação de outros galináceos","u":"Comércio e Serviço"},{"c":"0155-5/04","n":"Criação de aves, exceto galináceos","u":"Comércio e Serviço"},{"c":"0155-5/05","n":"Produção de ovos","u":"Comércio e Serviço"},{"c":"0159-8/01","n":"Apicultura","u":"Comércio e Serviço"},{"c":"0159-8/02","n":"Criação de animais de estimação","u":"Comércio e Serviço"},{"c":"0159-8/03","n":"Criação de escargô","u":"Comércio e Serviço"},{"c":"0159-8/04","n":"Criação de bicho-da-seda","u":"Comércio e Serviço"},{"c":"0159-8/99","n":"Criação de outros animais","u":"Comércio e Serviço"},{"c":"0161-0/01","n":"Serviço de pulverização e controle de pragas agrícolas","u":"Comércio e Serviço"},{"c":"0161-0/02","n":"Serviço de poda de árvores para lavouras","u":"Comércio e Serviço"},{"c":"0161-0/03","n":"Serviço de preparação de terreno, cultivo e colheita","u":"Comércio e Serviço"},{"c":"0161-0/99","n":"Atividades de apoio à agricultura","u":"Comércio e Serviço"},{"c":"0162-8/01","n":"Serviço de inseminação artificial em animais","u":"Comércio e Serviço"},{"c":"0162-8/02","n":"Serviço de tosquiamento de ovinos","u":"Comércio e Serviço"},{"c":"0162-8/03","n":"Serviço de manejo de animais","u":"Comércio e Serviço"},{"c":"0162-8/99","n":"Atividades de apoio à pecuária","u":"Comércio e Serviço"},{"c":"0163-6/00","n":"Atividades de pós-colheita","u":"Comércio e Serviço"},{"c":"0170-9/00","n":"Caça e serviços relacionados","u":"Comércio e Serviço"},{"c":"0500-3/01","n":"Extração de carvão mineral","u":"Industria"},{"c":"0500-3/02","n":"Beneficiamento de carvão mineral","u":"Industria"},{"c":"0600-0/01","n":"Extração de petróleo e gás natural","u":"Industria"},{"c":"0600-0/02","n":"Extração e beneficiamento de xisto","u":"Industria"},{"c":"0600-0/03","n":"Extração e beneficiamento de areias betuminosas","u":"Industria"},{"c":"0710-3/01","n":"Extração de minério de ferro","u":"Industria"},{"c":"0710-3/02","n":"Pelotização, sinterização e outros beneficiamentos de minério de ferro","u":"Industria"},{"c":"1811-3/01","n":"Impressão de jornais","u":"Comércio e Serviço"},{"c":"1811-3/02","n":"Impressão de livros, revistas e outras publicações periódicas","u":"Comércio e Serviço"},{"c":"1812-1/00","n":"Impressão de material de segurança","u":"Comércio e Serviço"},{"c":"1813-0/01","n":"Impressão de material para uso publicitário","u":"Comércio e Serviço"},{"c":"1813-0/99","n":"Impressão de material para outros usos","u":"Comércio e Serviço"},{"c":"1821-1/00","n":"Serviços de pré-impressão","u":"Comércio e Serviço"},{"c":"1822-9/01","n":"Serviços de encadernação e plastificação","u":"Comércio e Serviço"},{"c":"2950-6/00","n":"Recondicionamento e recuperação de motores para veículos automotores","u":"Comércio e Serviço"},{"c":"3311-2/00","n":"Manutenção e reparação de tanques, reservatórios metálicos e caldeiras","u":"Comércio e Serviço"},{"c":"3312-1/02","n":"Manutenção e reparação de aparelhos e instrumentos de medida","u":"Comércio e Serviço"},{"c":"3312-1/03","n":"Manutenção e reparação de aparelhos eletromédicos","u":"Comércio e Serviço"},{"c":"3313-9/01","n":"Manutenção e reparação de geradores, transformadores e motores elétricos","u":"Comércio e Serviço"},{"c":"3314-7/01","n":"Manutenção e reparação de máquinas motrizes não elétricas","u":"Comércio e Serviço"},{"c":"3314-7/04","n":"Manutenção e reparação de compressores","u":"Comércio e Serviço"},{"c":"3314-7/10","n":"Manutenção e reparação de máquinas e equipamentos para uso geral","u":"Comércio e Serviço"},{"c":"3511-5/01","n":"Geração de energia elétrica","u":"Comércio e Serviço"},{"c":"3511-5/02","n":"Atividades de coordenação e controle da operação de energia elétrica","u":"Comércio e Serviço"},{"c":"3512-3/00","n":"Transmissão de energia elétrica","u":"Comércio e Serviço"},{"c":"3514-0/00","n":"Distribuição de energia elétrica","u":"Comércio e Serviço"},{"c":"3600-6/01","n":"Captação, tratamento e distribuição de água","u":"Institucional"},{"c":"3600-6/02","n":"Distribuição de água por caminhões","u":"Institucional"},{"c":"3701-1/00","n":"Gestão de redes de esgoto","u":"Institucional"},{"c":"3702-9/00","n":"Atividades relacionadas a esgoto","u":"Institucional"},{"c":"3811-4/00","n":"Coleta de resíduos não perigosos","u":"Comércio e Serviço"},{"c":"3812-2/00","n":"Coleta de resíduos perigosos","u":"Comércio e Serviço"},{"c":"3821-1/00","n":"Tratamento e disposição de resíduos não perigosos","u":"Comércio e Serviço"},{"c":"3822-0/00","n":"Tratamento e disposição de resíduos perigosos","u":"Comércio e Serviço"},{"c":"4110-7/00","n":"Incorporação de empreendimentos imobiliários","u":"Comércio e Serviço"},{"c":"4120-4/00","n":"Construção de edifícios","u":"Comércio e Serviço"},{"c":"4321-5/00","n":"Instalação e manutenção elétrica","u":"Comércio e Serviço"},{"c":"4322-3/01","n":"Instalações hidráulicas, sanitárias e de gás","u":"Comércio e Serviço"},{"c":"4322-3/02","n":"Instalação e manutenção de sistemas centrais de ar condicionado","u":"Comércio e Serviço"},{"c":"4322-3/03","n":"Instalações de sistema de prevenção contra incêndio","u":"Comércio e Serviço"},{"c":"4399-1/03","n":"Obras de alvenaria","u":"Comércio e Serviço"},{"c":"4399-1/99","n":"Serviços especializados para construção","u":"Comércio e Serviço"},{"c":"4511-1/01","n":"Comércio a varejo de automóveis, camionetas e utilitários novos","u":"Comércio e Serviço"},{"c":"4511-1/02","n":"Comércio a varejo de automóveis, camionetas e utilitários usados","u":"Comércio e Serviço"},{"c":"4520-0/01","n":"Serviços de manutenção e reparação mecânica de veículos automotores","u":"Comércio e Serviço"},{"c":"4520-0/02","n":"Serviços de lanternagem ou funilaria e pintura de veículos automotores","u":"Comércio e Serviço"},{"c":"4520-0/03","n":"Serviços de manutenção e reparação elétrica de veículos automotores","u":"Comércio e Serviço"},{"c":"4520-0/04","n":"Serviços de alinhamento e balanceamento de veículos automotores","u":"Comércio e Serviço"},{"c":"4520-0/05","n":"Serviços de lavagem, lubrificação e polimento de veículos automotores","u":"Comércio e Serviço"},{"c":"4520-0/06","n":"Serviços de borracharia para veículos automotores","u":"Comércio e Serviço"},{"c":"4530-7/01","n":"Comércio por atacado de peças e acessórios novos para veículos automotores","u":"Comércio e Serviço"},{"c":"4530-7/03","n":"Comércio a varejo de peças e acessórios novos para veículos automotores","u":"Comércio e Serviço"},{"c":"4541-2/03","n":"Comércio a varejo de motocicletas e motonetas novas","u":"Comércio e Serviço"},{"c":"4543-9/00","n":"Manutenção e reparação de motocicletas e motonetas","u":"Comércio e Serviço"},{"c":"4621-4/00","n":"Comércio atacadista de café em grão","u":"Comércio e Serviço"},{"c":"4631-1/00","n":"Comércio atacadista de leite e laticínios","u":"Comércio e Serviço"},{"c":"4632-0/01","n":"Comércio atacadista de cereais e leguminosas beneficiados","u":"Comércio e Serviço"},{"c":"4633-8/01","n":"Comércio atacadista de frutas, verduras, raízes, tubérculos, hortaliças e legumes frescos","u":"Comércio e Serviço"},{"c":"4634-6/01","n":"Comércio atacadista de carnes bovinas e suínas e derivados","u":"Comércio e Serviço"},{"c":"4635-4/01","n":"Comércio atacadista de água mineral","u":"Comércio e Serviço"},{"c":"4635-4/02","n":"Comércio atacadista de cerveja, chope e refrigerante","u":"Comércio e Serviço"},{"c":"4641-9/01","n":"Comércio atacadista de tecidos","u":"Comércio e Serviço"},{"c":"4642-7/01","n":"Comércio atacadista de artigos do vestuário e acessórios","u":"Comércio e Serviço"},{"c":"4643-5/01","n":"Comércio atacadista de calçados","u":"Comércio e Serviço"},{"c":"4644-3/01","n":"Comércio atacadista de medicamentos e drogas de uso humano","u":"Comércio e Serviço"},{"c":"4645-1/01","n":"Comércio atacadista de instrumentos e materiais para uso médico, cirúrgico, hospitalar","u":"Comércio e Serviço"},{"c":"4646-0/01","n":"Comércio atacadista de cosméticos e produtos de perfumaria","u":"Comércio e Serviço"},{"c":"4647-8/01","n":"Comércio atacadista de artigos de escritório e de papelaria","u":"Comércio e Serviço"},{"c":"4649-4/01","n":"Comércio atacadista de equipamentos elétricos de uso pessoal e doméstico","u":"Comércio e Serviço"},{"c":"4649-4/04","n":"Comércio atacadista de móveis e artigos de colchoaria","u":"Comércio e Serviço"},{"c":"4651-6/01","n":"Comércio atacadista de equipamentos de informática","u":"Comércio e Serviço"},{"c":"4661-3/00","n":"Comércio atacadista de máquinas, aparelhos e equipamentos para uso agropecuário","u":"Comércio e Serviço"},{"c":"4663-0/00","n":"Comércio atacadista de máquinas e equipamentos para uso industrial","u":"Comércio e Serviço"},{"c":"4671-1/00","n":"Comércio atacadista de madeira e produtos derivados","u":"Comércio e Serviço"},{"c":"4672-9/00","n":"Comércio atacadista de ferragens e ferramentas","u":"Comércio e Serviço"},{"c":"4673-7/00","n":"Comércio atacadista de material elétrico","u":"Comércio e Serviço"},{"c":"4674-5/00","n":"Comércio atacadista de cimento","u":"Comércio e Serviço"},{"c":"4679-6/99","n":"Comércio atacadista de materiais de construção em geral","u":"Comércio e Serviço"},{"c":"4681-8/01","n":"Comércio atacadista de álcool carburante, biodiesel, gasolina e derivados de petróleo","u":"Comércio e Serviço"},{"c":"4682-6/00","n":"Comércio atacadista de gás liquefeito de petróleo (GLP)","u":"Comércio e Serviço"},{"c":"4691-5/00","n":"Comércio atacadista de mercadorias em geral, com predominância de produtos alimentícios","u":"Comércio e Serviço"},{"c":"4693-1/00","n":"Comércio atacadista de mercadorias em geral, sem predominância de alimentos","u":"Comércio e Serviço"},{"c":"4711-3/01","n":"Comércio varejista de mercadorias em geral - hipermercados","u":"Comércio e Serviço"},{"c":"4711-3/02","n":"Comércio varejista de mercadorias em geral - supermercados","u":"Comércio e Serviço"},{"c":"4712-1/00","n":"Comércio varejista - minimercados, mercearias e armazéns","u":"Comércio e Serviço"},{"c":"4713-0/02","n":"Lojas de variedades","u":"Comércio e Serviço"},{"c":"4713-0/04","n":"Lojas de departamentos ou magazines","u":"Comércio e Serviço"},{"c":"4721-1/02","n":"Padaria e confeitaria com predominância de revenda","u":"Comércio e Serviço"},{"c":"4721-1/03","n":"Comércio varejista de laticínios e frios","u":"Comércio e Serviço"},{"c":"4722-9/01","n":"Comércio varejista de carnes - açougues","u":"Comércio e Serviço"},{"c":"4722-9/02","n":"Peixaria","u":"Comércio e Serviço"},{"c":"4723-7/00","n":"Comércio varejista de bebidas","u":"Comércio e Serviço"},{"c":"4724-5/00","n":"Comércio varejista de hortifrutigranjeiros","u":"Comércio e Serviço"},{"c":"4729-6/02","n":"Comércio varejista de mercadorias em lojas de conveniência","u":"Comércio e Serviço"},{"c":"4731-8/00","n":"Comércio varejista de combustíveis para veículos automotores","u":"Comércio e Serviço"},{"c":"4741-5/00","n":"Comércio varejista de tintas e materiais para pintura","u":"Comércio e Serviço"},{"c":"4742-3/00","n":"Comércio varejista de material elétrico","u":"Comércio e Serviço"},{"c":"4744-0/01","n":"Comércio varejista de ferragens e ferramentas","u":"Comércio e Serviço"},{"c":"4744-0/02","n":"Comércio varejista de madeira e artefatos","u":"Comércio e Serviço"},{"c":"4744-0/03","n":"Comércio varejista de materiais hidráulicos","u":"Comércio e Serviço"},{"c":"4744-0/04","n":"Comércio varejista de cal, areia, pedra britada, tijolos e telhas","u":"Comércio e Serviço"},{"c":"4744-0/99","n":"Comércio varejista de materiais de construção em geral","u":"Comércio e Serviço"},{"c":"4751-2/01","n":"Comércio varejista especializado de equipamentos e suprimentos de informática","u":"Comércio e Serviço"},{"c":"4752-1/00","n":"Comércio varejista especializado de equipamentos de telefonia e comunicação","u":"Comércio e Serviço"},{"c":"4753-9/00","n":"Comércio varejista especializado de eletrodomésticos e equipamentos de áudio e vídeo","u":"Comércio e Serviço"},{"c":"4754-7/01","n":"Comércio varejista de móveis","u":"Comércio e Serviço"},{"c":"4755-5/01","n":"Comércio varejista de tecidos","u":"Comércio e Serviço"},{"c":"4761-0/01","n":"Comércio varejista de livros","u":"Comércio e Serviço"},{"c":"4761-0/02","n":"Comércio varejista de jornais e revistas","u":"Comércio e Serviço"},{"c":"4761-0/03","n":"Comércio varejista de artigos de papelaria","u":"Comércio e Serviço"},{"c":"4763-6/01","n":"Comércio varejista de brinquedos e artigos recreativos","u":"Comércio e Serviço"},{"c":"4763-6/02","n":"Comércio varejista de artigos esportivos","u":"Comércio e Serviço"},{"c":"4771-7/01","n":"Comércio varejista de produtos farmacêuticos, sem manipulação de fórmulas","u":"Comércio e Serviço"},{"c":"4771-7/02","n":"Comércio varejista de produtos farmacêuticos, com manipulação de fórmulas","u":"Comércio e Serviço"},{"c":"4772-5/00","n":"Comércio varejista de cosméticos, produtos de perfumaria e de higiene pessoal","u":"Comércio e Serviço"},{"c":"4773-3/00","n":"Comércio varejista de artigos médicos e ortopédicos","u":"Comércio e Serviço"},{"c":"4774-1/00","n":"Comércio varejista de artigos de óptica","u":"Comércio e Serviço"},{"c":"4781-4/00","n":"Comércio varejista de artigos do vestuário e acessórios","u":"Comércio e Serviço"},{"c":"4782-2/01","n":"Comércio varejista de calçados","u":"Comércio e Serviço"},{"c":"4783-1/01","n":"Comércio varejista de artigos de joalheria","u":"Comércio e Serviço"},{"c":"4784-9/00","n":"Comércio varejista de gás liquefeito de petróleo (GLP)","u":"Comércio e Serviço"},{"c":"4789-0/02","n":"Comércio varejista de plantas e flores naturais","u":"Comércio e Serviço"},{"c":"4789-0/04","n":"Comércio varejista de animais vivos e de artigos e alimentos para animais de estimação","u":"Comércio e Serviço"},{"c":"4789-0/07","n":"Comércio varejista de equipamentos para escritório","u":"Comércio e Serviço"},{"c":"4789-0/99","n":"Comércio varejista de outros produtos não especificados anteriormente","u":"Comércio e Serviço"},{"c":"4911-6/00","n":"Transporte ferroviário de carga","u":"Armazenagem e Logística"},{"c":"4912-4/01","n":"Transporte ferroviário de passageiros intermunicipal e interestadual","u":"Comércio e Serviço"},{"c":"4921-3/01","n":"Transporte rodoviário coletivo de passageiros, com itinerário fixo, municipal","u":"Comércio e Serviço"},{"c":"4923-0/01","n":"Serviço de táxi","u":"Comércio e Serviço"},{"c":"4923-0/02","n":"Serviço de transporte de passageiros - locação de automóveis com motorista","u":"Comércio e Serviço"},{"c":"4924-8/00","n":"Transporte escolar","u":"Comércio e Serviço"},{"c":"4929-9/99","n":"Outros transportes rodoviários de passageiros","u":"Comércio e Serviço"},{"c":"4930-2/01","n":"Transporte rodoviário de carga, exceto produtos perigosos e mudanças, municipal","u":"Armazenagem e Logística"},{"c":"4930-2/02","n":"Transporte rodoviário de carga, exceto produtos perigosos e mudanças, intermunicipal","u":"Armazenagem e Logística"},{"c":"4930-2/03","n":"Transporte rodoviário de produtos perigosos","u":"Armazenagem e Logística"},{"c":"4930-2/04","n":"Transporte rodoviário de mudanças","u":"Armazenagem e Logística"},{"c":"4940-0/00","n":"Transporte dutoviário","u":"Armazenagem e Logística"},{"c":"5011-4/01","n":"Transporte marítimo de cabotagem - Carga","u":"Comércio e Serviço"},{"c":"5012-2/01","n":"Transporte marítimo de longo curso - Carga","u":"Armazenagem e Logística"},{"c":"5021-1/01","n":"Transporte por navegação interior de carga, municipal","u":"Armazenagem e Logística"},{"c":"5021-1/02","n":"Transporte por navegação interior de carga, intermunicipal","u":"Armazenagem e Logística"},{"c":"5120-0/00","n":"Transporte aéreo de carga","u":"Armazenagem e Logística"},{"c":"5211-7/01","n":"Armazéns gerais - emissão de warrant","u":"Armazenagem e Logística"},{"c":"5211-7/02","n":"Guarda-móveis","u":"Armazenagem e Logística"},{"c":"5211-7/99","n":"Depósitos de mercadorias para terceiros","u":"Armazenagem e Logística"},{"c":"5212-5/00","n":"Carga e descarga","u":"Armazenagem e Logística"},{"c":"5221-4/00","n":"Concessionárias de rodovias, pontes, túneis e serviços relacionados","u":"Armazenagem e Logística"},{"c":"5222-2/00","n":"Terminais rodoviários e ferroviários","u":"Armazenagem e Logística"},{"c":"5223-1/00","n":"Estacionamento de veículos","u":"Comércio e Serviço"},{"c":"5229-0/02","n":"Serviços de reboque de veículos","u":"Comércio e Serviço"},{"c":"5231-1/01","n":"Administração da infraestrutura portuária","u":"Armazenagem e Logística"},{"c":"5231-1/02","n":"Atividades do Operador Portuário","u":"Armazenagem e Logística"},{"c":"5240-1/01","n":"Operação dos aeroportos e campos de aterrissagem","u":"Armazenagem e Logística"},{"c":"5250-8/03","n":"Agenciamento de cargas","u":"Armazenagem e Logística"},{"c":"5250-8/04","n":"Organização logística do transporte de carga","u":"Armazenagem e Logística"},{"c":"5310-5/01","n":"Atividades do Correio Nacional","u":"Comércio e Serviço"},{"c":"5320-2/02","n":"Serviços de entrega rápida","u":"Comércio e Serviço"},{"c":"5510-8/01","n":"Hotéis","u":"Hotelaria"},{"c":"5510-8/02","n":"Apart-hotéis","u":"Hotelaria"},{"c":"5510-8/03","n":"Motéis","u":"Hotelaria"},{"c":"5590-6/01","n":"Albergues, exceto assistenciais","u":"Hotelaria"},{"c":"5590-6/02","n":"Campings","u":"Hotelaria"},{"c":"5590-6/03","n":"Pensões (alojamento)","u":"Hotelaria"},{"c":"5590-6/99","n":"Outros alojamentos não especificados anteriormente","u":"Hotelaria"},{"c":"5611-2/01","n":"Restaurantes e similares","u":"Comércio e Serviço"},{"c":"5611-2/03","n":"Lanchonetes, casas de chá, de sucos e similares","u":"Comércio e Serviço"},{"c":"5611-2/04","n":"Bares e outros estabelecimentos especializados em servir bebidas, sem entretenimento","u":"Comércio e Serviço"},{"c":"5611-2/05","n":"Bares e outros estabelecimentos especializados em servir bebidas, com entretenimento","u":"Comércio e Serviço"},{"c":"5612-1/00","n":"Serviços ambulantes de alimentação","u":"Comércio e Serviço"},{"c":"5620-1/01","n":"Fornecimento de alimentos preparados preponderantemente para empresas","u":"Comércio e Serviço"},{"c":"5620-1/02","n":"Serviços de alimentação para eventos e recepções - bufê","u":"Comércio e Serviço"},{"c":"6201-5/01","n":"Desenvolvimento de programas de computador sob encomenda","u":"Comércio e Serviço"},{"c":"6201-5/02","n":"Web design","u":"Comércio e Serviço"},{"c":"6202-3/00","n":"Desenvolvimento e licenciamento de programas de computador customizáveis","u":"Comércio e Serviço"},{"c":"6204-0/00","n":"Consultoria em tecnologia da informação","u":"Comércio e Serviço"},{"c":"6209-1/00","n":"Suporte técnico, manutenção e outros serviços em tecnologia da informação","u":"Comércio e Serviço"},{"c":"6311-9/00","n":"Tratamento de dados e hospedagem na Internet","u":"Comércio e Serviço"},{"c":"6421-2/00","n":"Bancos comerciais","u":"Comércio e Serviço"},{"c":"6422-1/00","n":"Bancos múltiplos, com carteira comercial","u":"Comércio e Serviço"},{"c":"6423-9/00","n":"Caixas econômicas","u":"Comércio e Serviço"},{"c":"6436-1/00","n":"Sociedades de crédito, financiamento e investimento - financeiras","u":"Comércio e Serviço"},{"c":"6550-2/00","n":"Planos de saúde","u":"Comércio e Serviço"},{"c":"6612-6/01","n":"Corretoras de títulos e valores mobiliários","u":"Comércio e Serviço"},{"c":"6810-2/01","n":"Compra e venda de imóveis próprios","u":"Comércio e Serviço"},{"c":"6810-2/02","n":"Aluguel de imóveis próprios","u":"Comércio e Serviço"},{"c":"6821-8/01","n":"Corretagem na compra e venda e avaliação de imóveis","u":"Comércio e Serviço"},{"c":"6821-8/02","n":"Corretagem no aluguel de imóveis","u":"Comércio e Serviço"},{"c":"6822-6/00","n":"Gestão e administração da propriedade imobiliária","u":"Comércio e Serviço"},{"c":"6911-7/01","n":"Serviços advocatícios","u":"Comércio e Serviço"},{"c":"6912-5/00","n":"Cartórios","u":"Comércio e Serviço"},{"c":"6920-6/01","n":"Atividades de contabilidade","u":"Comércio e Serviço"},{"c":"6920-6/02","n":"Atividades de consultoria e auditoria contábil e tributária","u":"Comércio e Serviço"},{"c":"7020-4/00","n":"Atividades de consultoria em gestão empresarial","u":"Comércio e Serviço"},{"c":"7111-1/00","n":"Serviços de arquitetura","u":"Comércio e Serviço"},{"c":"7112-0/00","n":"Serviços de engenharia","u":"Comércio e Serviço"},{"c":"7311-4/00","n":"Agências de publicidade","u":"Comércio e Serviço"},{"c":"7320-3/00","n":"Pesquisas de mercado e de opinião pública","u":"Comércio e Serviço"},{"c":"7410-2/02","n":"Design de interiores","u":"Comércio e Serviço"},{"c":"7410-2/03","n":"Design de produto","u":"Comércio e Serviço"},{"c":"7490-1/01","n":"Serviços de tradução, interpretação e similares","u":"Comércio e Serviço"},{"c":"7490-1/03","n":"Serviços de agronomia e de consultoria às atividades agrícolas e pecuárias","u":"Comércio e Serviço"},{"c":"7490-1/99","n":"Outras atividades profissionais, científicas e técnicas","u":"Comércio e Serviço"},{"c":"7500-1/00","n":"Atividades veterinárias","u":"Comércio e Serviço"},{"c":"7711-0/00","n":"Locação de automóveis sem condutor","u":"Comércio e Serviço"},{"c":"7810-8/00","n":"Seleção e agenciamento de mão de obra","u":"Comércio e Serviço"},{"c":"7820-5/00","n":"Locação de mão de obra temporária","u":"Comércio e Serviço"},{"c":"7911-2/00","n":"Agências de viagens","u":"Comércio e Serviço"},{"c":"7912-1/00","n":"Operadores turísticos","u":"Comércio e Serviço"},{"c":"8011-1/01","n":"Atividades de vigilância e segurança privada","u":"Comércio e Serviço"},{"c":"8012-9/00","n":"Atividades de transporte de valores","u":"Comércio e Serviço"},{"c":"8020-0/01","n":"Atividades de monitoramento de sistemas de segurança eletrônico","u":"Comércio e Serviço"},{"c":"8112-5/00","n":"Condomínios prediais","u":"Comércio e Serviço"},{"c":"8121-4/00","n":"Limpeza em prédios e em domicílios","u":"Comércio e Serviço"},{"c":"8122-2/00","n":"Imunização e controle de pragas urbanas","u":"Comércio e Serviço"},{"c":"8130-3/00","n":"Atividades paisagísticas","u":"Comércio e Serviço"},{"c":"8211-3/00","n":"Serviços combinados de escritório e apoio administrativo","u":"Comércio e Serviço"},{"c":"8220-2/00","n":"Atividades de teleatendimento","u":"Comércio e Serviço"},{"c":"8230-0/01","n":"Serviços de organização de feiras, congressos, exposições e festas","u":"Comércio e Serviço"},{"c":"8230-0/02","n":"Casas de festas e eventos","u":"Comércio e Serviço"},{"c":"8299-7/06","n":"Casas lotéricas","u":"Comércio e Serviço"},{"c":"8299-7/07","n":"Salas de acesso à Internet","u":"Comércio e Serviço"},{"c":"8299-7/99","n":"Outras atividades de serviços prestados principalmente às empresas","u":"Comércio e Serviço"},{"c":"8411-6/00","n":"Administração pública em geral","u":"Institucional"},{"c":"8412-4/00","n":"Regulação das atividades de saúde, educação e serviços culturais","u":"Institucional"},{"c":"8413-2/00","n":"Regulação das atividades econômicas","u":"Institucional"},{"c":"8422-1/00","n":"Defesa","u":"Institucional"},{"c":"8423-0/00","n":"Justiça","u":"Institucional"},{"c":"8424-8/00","n":"Segurança e ordem pública","u":"Institucional"},{"c":"8511-2/00","n":"Educação infantil - creche","u":"Institucional"},{"c":"8512-1/00","n":"Educação infantil - pré-escola","u":"Institucional"},{"c":"8513-9/00","n":"Ensino fundamental","u":"Institucional"},{"c":"8520-1/00","n":"Ensino médio","u":"Institucional"},{"c":"8531-7/00","n":"Educação superior - graduação","u":"Institucional"},{"c":"8541-4/00","n":"Educação profissional de nível técnico","u":"Institucional"},{"c":"8591-1/00","n":"Ensino de esportes","u":"Comércio e Serviço"},{"c":"8592-9/01","n":"Ensino de dança","u":"Comércio e Serviço"},{"c":"8592-9/03","n":"Ensino de música","u":"Comércio e Serviço"},{"c":"8593-7/00","n":"Ensino de idiomas","u":"Comércio e Serviço"},{"c":"8599-6/01","n":"Formação de condutores","u":"Comércio e Serviço"},{"c":"8599-6/03","n":"Treinamento em informática","u":"Comércio e Serviço"},{"c":"8599-6/04","n":"Treinamento em desenvolvimento profissional e gerencial","u":"Comércio e Serviço"},{"c":"8599-6/99","n":"Outras atividades de ensino não especificadas anteriormente","u":"Comércio e Serviço"},{"c":"8610-1/01","n":"Atividades de atendimento hospitalar","u":"Comércio e Serviço"},{"c":"8610-1/02","n":"Atividades de atendimento em pronto-socorro","u":"Comércio e Serviço"},{"c":"8630-5/01","n":"Atividade médica ambulatorial com recursos para procedimentos cirúrgicos","u":"Comércio e Serviço"},{"c":"8630-5/02","n":"Atividade médica ambulatorial com recursos para exames complementares","u":"Comércio e Serviço"},{"c":"8630-5/03","n":"Atividade médica ambulatorial restrita a consultas","u":"Comércio e Serviço"},{"c":"8630-5/04","n":"Atividade odontológica","u":"Comércio e Serviço"},{"c":"8640-2/02","n":"Laboratórios clínicos","u":"Comércio e Serviço"},{"c":"8650-0/01","n":"Atividades de enfermagem","u":"Comércio e Serviço"},{"c":"8650-0/02","n":"Atividades de profissionais da nutrição","u":"Comércio e Serviço"},{"c":"8650-0/03","n":"Atividades de psicologia e psicanálise","u":"Comércio e Serviço"},{"c":"8650-0/04","n":"Atividades de fisioterapia","u":"Comércio e Serviço"},{"c":"8650-0/06","n":"Atividades de fonoaudiologia","u":"Comércio e Serviço"},{"c":"8650-0/99","n":"Atividades de profissionais da área de saúde","u":"Comércio e Serviço"},{"c":"8711-5/01","n":"Clínicas e residências geriátricas","u":"Comércio e Serviço"},{"c":"8711-5/02","n":"Instituições de longa permanência para idosos","u":"Comércio e Serviço"},{"c":"8720-4/01","n":"Atividades de centros de assistência psicossocial","u":"Comércio e Serviço"},{"c":"8730-1/01","n":"Orfanatos","u":"Comércio e Serviço"},{"c":"8800-6/00","n":"Serviços de assistência social sem alojamento","u":"Comércio e Serviço"},{"c":"9101-5/00","n":"Atividades de bibliotecas e arquivos","u":"Institucional"},{"c":"9102-3/01","n":"Atividades de museus e de exploração de lugares e prédios históricos","u":"Institucional"},{"c":"9103-1/00","n":"Atividades de jardins botânicos, zoológicos, parques nacionais","u":"Institucional"},{"c":"9311-5/00","n":"Gestão de instalações de esportes","u":"Comércio e Serviço"},{"c":"9312-3/00","n":"Clubes sociais, esportivos e similares","u":"Comércio e Serviço"},{"c":"9313-1/00","n":"Atividades de condicionamento físico","u":"Comércio e Serviço"},{"c":"9319-1/01","n":"Produção e promoção de eventos esportivos","u":"Comércio e Serviço"},{"c":"9321-2/00","n":"Parques de diversão e parques temáticos","u":"Comércio e Serviço"},{"c":"9329-8/01","n":"Discotecas, danceterias, salões de dança e similares","u":"Comércio e Serviço"},{"c":"9411-1/00","n":"Atividades de organizações associativas patronais e empresariais","u":"Institucional"},{"c":"9420-1/00","n":"Atividades de organizações sindicais","u":"Institucional"},{"c":"9430-8/00","n":"Atividades de associações de defesa de direitos sociais","u":"Institucional"},{"c":"9491-0/00","n":"Atividades de organizações religiosas ou filosóficas","u":"Institucional"},{"c":"9511-8/00","n":"Reparação e manutenção de computadores e de equipamentos periféricos","u":"Comércio e Serviço"},{"c":"9512-6/00","n":"Reparação e manutenção de equipamentos de comunicação","u":"Comércio e Serviço"},{"c":"9521-5/00","n":"Reparação e manutenção de equipamentos eletroeletrônicos de uso pessoal e doméstico","u":"Comércio e Serviço"},{"c":"9529-1/01","n":"Reparação de calçados, bolsas e artigos de viagem","u":"Comércio e Serviço"},{"c":"9529-1/02","n":"Chaveiros","u":"Comércio e Serviço"},{"c":"9529-1/03","n":"Reparação de relógios","u":"Comércio e Serviço"},{"c":"9529-1/05","n":"Reparação de artigos do mobiliário","u":"Comércio e Serviço"},{"c":"9529-1/99","n":"Reparação e manutenção de outros objetos e equipamentos pessoais","u":"Comércio e Serviço"},{"c":"9601-7/01","n":"Lavanderias","u":"Comércio e Serviço"},{"c":"9602-5/01","n":"Cabeleireiros, manicure e pedicure","u":"Comércio e Serviço"},{"c":"9602-5/02","n":"Atividades de estética e outros serviços de cuidados com a beleza","u":"Comércio e Serviço"},{"c":"9603-3/04","n":"Serviços de funerárias","u":"Comércio e Serviço"},{"c":"9609-2/06","n":"Serviços de tatuagem e colocação de piercing","u":"Comércio e Serviço"},{"c":"9609-2/07","n":"Alojamento de animais domésticos","u":"Comércio e Serviço"},{"c":"9609-2/08","n":"Higiene e embelezamento de animais domésticos","u":"Comércio e Serviço"},{"c":"9609-2/99","n":"Outras atividades de serviços pessoais","u":"Comércio e Serviço"},{"c":"9700-5/00","n":"Serviços domésticos","u":"Comércio e Serviço"}];
+
+const ZONAS = ["ZRURB","APA","APP","ZIA","ZPU","ZAV-1A","ZAV-1B","ZAV-2","ZR-1","ZR-2","ZR-3A","ZR-3B","ZEU","ZOMV","ZUS-1","ZUS-2","ZOV-1A","ZOV-1B","ZOV-2","ZOR-1","ZOR-2","EV-NR(L1)","EV-NR(L2)","EV-NR(L3)","EV-NR(L4)","EV-NR(O1)","EV-NR(O2)","EV-NR(O3)","EV-EP(1)","EV-EP(2)","EV-JTM(1)","EV-JTM(2)","ZEU-MQ","AEU","EV-VZ","EV-MN","EV-GV","EV-AGF","EV-DA","EV-AC","EV-JDC","EV-NSR","EV-LCV","EV-JF","AEIU","ZEIS"];
+
+function nk(z){ return z.replace(/[\s\-\(\)]/g,'').toUpperCase(); }
+
+// Zoneamento por tipo: CS1, CS2, CS3, AL1, IN1, IN2, IN3
+// Fonte: Tabela de Uso do Solo — Anexo III, Lei 192/2022
+const ZN = {
+  CS1:{"ZRURB":"PERMISSÍVEL","APA":"PROIBIDO","APP":"PROIBIDO","ZIA":"PROIBIDO","ZPU":"PROIBIDO","ZAV1A":"PERMITIDO","ZAV1B":"PERMITIDO","ZAV2":"PERMITIDO","ZR1":"PERMITIDO","ZR2":"PERMITIDO","ZR3A":"PERMITIDO","ZR3B":"PERMITIDO","ZEU":"PERMITIDO","ZOMV":"PERMITIDO","ZUS1":"PERMITIDO","ZUS2":"PERMITIDO","ZOV1A":"PERMITIDO","ZOV1B":"PERMITIDO","ZOV2":"PERMISSÍVEL","ZOR1":"PERMITIDO","ZOR2":"PERMITIDO","EVNRL1":"PERMITIDO","EVNRL2":"PERMITIDO","EVNRL3":"PERMITIDO","EVNRL4":"PERMITIDO","EVNRO1":"PERMITIDO","EVNRO2":"PERMITIDO","EVNRO3":"PERMITIDO","EVEP1":"PERMITIDO","EVEP2":"PERMITIDO","EVJTM1":"PERMITIDO","EVJTM2":"PERMITIDO","ZEUMQ":"PERMITIDO","AEU":"PERMITIDO","EVVZ":"PERMITIDO","EVMN":"PERMITIDO","EVGV":"PERMITIDO","EVAGF":"PERMITIDO","EVDA":"PERMITIDO","EVAC":"PERMITIDO","EVJDC":"PERMITIDO","EVNSR":"PERMITIDO","EVLCV":"PERMITIDO","EVJF":"PERMITIDO","AEIU":"NC","ZEIS":"NC"},
+  CS2:{"ZRURB":"PERMISSÍVEL","APA":"PROIBIDO","APP":"PROIBIDO","ZIA":"PROIBIDO","ZPU":"PROIBIDO","ZAV1A":"PERMITIDO","ZAV1B":"PERMITIDO","ZAV2":"PERMITIDO","ZR1":"PERMITIDO","ZR2":"PERMITIDO","ZR3A":"PERMITIDO","ZR3B":"PERMITIDO","ZEU":"PERMITIDO","ZOMV":"PERMITIDO","ZUS1":"PERMITIDO","ZUS2":"PERMITIDO","ZOV1A":"PERMITIDO","ZOV1B":"PERMITIDO","ZOV2":"PERMISSÍVEL","ZOR1":"PERMITIDO","ZOR2":"PERMITIDO","EVNRL1":"PERMITIDO","EVNRL2":"PROIBIDO","EVNRL3":"PERMITIDO","EVNRL4":"PERMITIDO","EVNRO1":"PERMITIDO","EVNRO2":"PERMITIDO","EVNRO3":"PERMITIDO","EVEP1":"PERMITIDO","EVEP2":"PERMITIDO","EVJTM1":"PERMITIDO","EVJTM2":"PERMITIDO","ZEUMQ":"PERMITIDO","AEU":"PERMITIDO","EVVZ":"PERMITIDO","EVMN":"PERMITIDO","EVGV":"PERMITIDO","EVAGF":"PERMITIDO","EVDA":"PERMITIDO","EVAC":"PERMITIDO","EVJDC":"PERMITIDO","EVNSR":"PERMITIDO","EVLCV":"PERMITIDO","EVJF":"PERMITIDO","AEIU":"NC","ZEIS":"NC"},
+  CS3:{"ZRURB":"PERMISSÍVEL","APA":"PROIBIDO","APP":"PROIBIDO","ZIA":"PROIBIDO","ZPU":"PROIBIDO","ZAV1A":"PERMISSÍVEL","ZAV1B":"PERMISSÍVEL","ZAV2":"PERMISSÍVEL","ZR1":"PERMISSÍVEL","ZR2":"PERMISSÍVEL","ZR3A":"PERMISSÍVEL","ZR3B":"PERMISSÍVEL","ZEU":"PERMISSÍVEL","ZOMV":"PERMISSÍVEL","ZUS1":"PERMISSÍVEL","ZUS2":"PROIBIDO","ZOV1A":"PERMISSÍVEL","ZOV1B":"PERMISSÍVEL","ZOV2":"PERMISSÍVEL","ZOR1":"PERMISSÍVEL","ZOR2":"PERMISSÍVEL","EVNRL1":"PERMISSÍVEL","EVNRL2":"PROIBIDO","EVNRL3":"PERMISSÍVEL","EVNRL4":"PERMISSÍVEL","EVNRO1":"PERMISSÍVEL","EVNRO2":"PERMISSÍVEL","EVNRO3":"PERMISSÍVEL","EVEP1":"PERMISSÍVEL","EVEP2":"PERMISSÍVEL","EVJTM1":"PERMISSÍVEL","EVJTM2":"PERMISSÍVEL","ZEUMQ":"PERMISSÍVEL","AEU":"PROIBIDO","EVVZ":"PERMISSÍVEL","EVMN":"PERMISSÍVEL","EVGV":"PERMISSÍVEL","EVAGF":"PERMISSÍVEL","EVDA":"PERMISSÍVEL","EVAC":"PERMISSÍVEL","EVJDC":"PERMISSÍVEL","EVNSR":"PERMISSÍVEL","EVLCV":"PERMISSÍVEL","EVJF":"PERMISSÍVEL","AEIU":"NC","ZEIS":"NC"},
+  AL1:{"ZRURB":"PERMISSÍVEL","APA":"PROIBIDO","APP":"PROIBIDO","ZIA":"PROIBIDO","ZPU":"PROIBIDO","ZAV1A":"PROIBIDO","ZAV1B":"PROIBIDO","ZAV2":"PROIBIDO","ZR1":"PROIBIDO","ZR2":"PROIBIDO","ZR3A":"PROIBIDO","ZR3B":"PROIBIDO","ZEU":"PROIBIDO","ZOMV":"PROIBIDO","ZUS1":"PROIBIDO","ZUS2":"PROIBIDO","ZOV1A":"PERMISSÍVEL","ZOV1B":"PERMISSÍVEL","ZOV2":"PERMISSÍVEL","ZOR1":"PERMISSÍVEL","ZOR2":"PERMISSÍVEL","EVNRL1":"PROIBIDO","EVNRL2":"PROIBIDO","EVNRL3":"PROIBIDO","EVNRL4":"PROIBIDO","EVNRO1":"PROIBIDO","EVNRO2":"PROIBIDO","EVNRO3":"PROIBIDO","EVEP1":"PROIBIDO","EVEP2":"PROIBIDO","EVJTM1":"PROIBIDO","EVJTM2":"PROIBIDO","ZEUMQ":"PROIBIDO","AEU":"PROIBIDO","EVVZ":"PROIBIDO","EVMN":"PROIBIDO","EVGV":"PROIBIDO","EVAGF":"PROIBIDO","EVDA":"PROIBIDO","EVAC":"PROIBIDO","EVJDC":"PROIBIDO","EVNSR":"PROIBIDO","EVLCV":"PROIBIDO","EVJF":"PROIBIDO","AEIU":"NC","ZEIS":"NC"},
+  IN1:{"ZRURB":"PERMISSÍVEL","APA":"PROIBIDO","APP":"PROIBIDO","ZIA":"PROIBIDO","ZPU":"PROIBIDO","ZAV1A":"PROIBIDO","ZAV1B":"PROIBIDO","ZAV2":"PROIBIDO","ZR1":"PROIBIDO","ZR2":"PROIBIDO","ZR3A":"PROIBIDO","ZR3B":"PROIBIDO","ZEU":"PROIBIDO","ZOMV":"PERMISSÍVEL","ZUS1":"PROIBIDO","ZUS2":"PROIBIDO","ZOV1A":"PERMISSÍVEL","ZOV1B":"PERMISSÍVEL","ZOV2":"PERMISSÍVEL","ZOR1":"PERMISSÍVEL","ZOR2":"PERMISSÍVEL","EVNRL1":"PROIBIDO","EVNRL2":"PROIBIDO","EVNRL3":"PROIBIDO","EVNRL4":"PROIBIDO","EVNRO1":"PROIBIDO","EVNRO2":"PROIBIDO","EVNRO3":"PROIBIDO","EVEP1":"PROIBIDO","EVEP2":"PROIBIDO","EVJTM1":"PROIBIDO","EVJTM2":"PROIBIDO","ZEUMQ":"PROIBIDO","AEU":"PROIBIDO","EVVZ":"PROIBIDO","EVMN":"PROIBIDO","EVGV":"PROIBIDO","EVAGF":"PROIBIDO","EVDA":"PROIBIDO","EVAC":"PROIBIDO","EVJDC":"PROIBIDO","EVNSR":"PROIBIDO","EVLCV":"PROIBIDO","EVJF":"PROIBIDO","AEIU":"NC","ZEIS":"NC"},
+  IN2:{"ZRURB":"PERMISSÍVEL","APA":"PROIBIDO","APP":"PROIBIDO","ZIA":"PROIBIDO","ZPU":"PROIBIDO","ZAV1A":"PROIBIDO","ZAV1B":"PROIBIDO","ZAV2":"PROIBIDO","ZR1":"PROIBIDO","ZR2":"PROIBIDO","ZR3A":"PROIBIDO","ZR3B":"PROIBIDO","ZEU":"PROIBIDO","ZOMV":"PERMISSÍVEL","ZUS1":"PROIBIDO","ZUS2":"PROIBIDO","ZOV1A":"PERMISSÍVEL","ZOV1B":"PERMISSÍVEL","ZOV2":"PERMISSÍVEL","ZOR1":"PERMISSÍVEL","ZOR2":"PERMISSÍVEL","EVNRL1":"PROIBIDO","EVNRL2":"PROIBIDO","EVNRL3":"PROIBIDO","EVNRL4":"PROIBIDO","EVNRO1":"PROIBIDO","EVNRO2":"PROIBIDO","EVNRO3":"PROIBIDO","EVEP1":"PROIBIDO","EVEP2":"PROIBIDO","EVJTM1":"PROIBIDO","EVJTM2":"PROIBIDO","ZEUMQ":"PROIBIDO","AEU":"PROIBIDO","EVVZ":"PROIBIDO","EVMN":"PROIBIDO","EVGV":"PROIBIDO","EVAGF":"PROIBIDO","EVDA":"PROIBIDO","EVAC":"PROIBIDO","EVJDC":"PROIBIDO","EVNSR":"PROIBIDO","EVLCV":"PROIBIDO","EVJF":"PROIBIDO","AEIU":"NC","ZEIS":"NC"},
+  IN3:{"ZRURB":"PERMISSÍVEL","APA":"PROIBIDO","APP":"PROIBIDO","ZIA":"PROIBIDO","ZPU":"PROIBIDO","ZAV1A":"PROIBIDO","ZAV1B":"PROIBIDO","ZAV2":"PROIBIDO","ZR1":"PROIBIDO","ZR2":"PROIBIDO","ZR3A":"PROIBIDO","ZR3B":"PROIBIDO","ZEU":"PROIBIDO","ZOMV":"PROIBIDO","ZUS1":"PROIBIDO","ZUS2":"PROIBIDO","ZOV1A":"PERMISSÍVEL","ZOV1B":"PERMISSÍVEL","ZOV2":"PERMISSÍVEL","ZOR1":"PROIBIDO","ZOR2":"PERMISSÍVEL","EVNRL1":"PROIBIDO","EVNRL2":"PROIBIDO","EVNRL3":"PROIBIDO","EVNRL4":"PROIBIDO","EVNRO1":"PROIBIDO","EVNRO2":"PROIBIDO","EVNRO3":"PROIBIDO","EVEP1":"PROIBIDO","EVEP2":"PROIBIDO","EVJTM1":"PROIBIDO","EVJTM2":"PROIBIDO","ZEUMQ":"PROIBIDO","AEU":"PROIBIDO","EVVZ":"PROIBIDO","EVMN":"PROIBIDO","EVGV":"PROIBIDO","EVAGF":"PROIBIDO","EVDA":"PROIBIDO","EVAC":"PROIBIDO","EVJDC":"PROIBIDO","EVNSR":"PROIBIDO","EVLCV":"PROIBIDO","EVJF":"PROIBIDO","AEIU":"NC","ZEIS":"NC"}
+};
+
+// Determina tipo e chave ZN com base na categoria e área
+function getTipoInfo(u, area) {
+  if (u === 'Comércio e Serviço') {
+    if (area < 15) return { tipo: null, key: null, label: null, hint: 'Área mínima para C&S é 15 m².' };
+    if (area <= 600) return { tipo: 1, key: 'CS1', label: 'Comércio e Serviço — Tipo 1', hint: '15 a 600 m²' };
+    if (area <= 3000) return { tipo: 2, key: 'CS2', label: 'Comércio e Serviço — Tipo 2', hint: '601 a 3.000 m²' };
+    return { tipo: 3, key: 'CS3', label: 'Comércio e Serviço — Tipo 3', hint: 'acima de 3.001 m²' };
+  }
+  if (u === 'Armazenagem e Logística') {
+    if (area < 150) return { tipo: null, key: null, label: null, hint: 'Área mínima para Armazenagem e Logística é 150 m².' };
+    return { tipo: 1, key: 'AL1', label: 'Armazenagem e Logística — Tipo 1', hint: 'mínimo 150 m²' };
+  }
+  if (u === 'Industria') {
+    if (area < 120) return { tipo: null, key: null, label: null, hint: 'Área mínima para Indústria é 120 m².' };
+    if (area <= 600) return { tipo: 1, key: 'IN1', label: 'Indústria — Tipo 1', hint: '120 a 600 m²' };
+    if (area <= 3000) return { tipo: 2, key: 'IN2', label: 'Indústria — Tipo 2', hint: '601 a 3.000 m²' };
+    return { tipo: 3, key: 'IN3', label: 'Indústria — Tipo 3', hint: 'acima de 3.001 m²' };
+  }
+  return null;
+}
+
+const OBS_TEXTO = {
+  PERMITIDO: (cat, tipo) => `${cat} ${tipo} tem clara compatibilidade com as finalidades desta zona. Prossiga com a análise de viabilidade.`,
+  PERMISSÍVEL: (cat, tipo) => `${cat} ${tipo} é tolerável nesta zona, sujeito a análise de adequação, medidas mitigadoras e aprovação da PMPB.`,
+  PROIBIDO: (cat, tipo) => `${cat} ${tipo} não é permitido nesta zona pelo Plano Diretor. A instalação não pode ser autorizada.`,
+  NC: () => 'Zona a ser regulamentada. Consulte a legislação vigente ou a SEPLAN para orientações específicas.'
+};
+
+const cnaeMap = {};
+CNAES.forEach(x => cnaeMap[x.c] = x);
+
+let selCnae = null, selZona = null, selArea = null;
+
+function buscar(q) {
+  const dd = document.getElementById('dropdown');
+  const cnt = document.getElementById('searchCount');
+  if (!q || q.length < 2) { dd.style.display='none'; cnt.textContent=''; return; }
+  const ql = q.toLowerCase();
+  const hits = CNAES.filter(x => x.c.toLowerCase().includes(ql) || x.n.toLowerCase().includes(ql)).slice(0, 60);
+  cnt.textContent = hits.length ? hits.length + (hits.length>1?' resultados':' resultado') : '';
+  if (!hits.length) {
+    dd.innerHTML = '<div class="drop-empty">Nenhum CNAE encontrado</div>';
+  } else {
+    dd.innerHTML = hits.map(x =>
+      `<div class="drop-item" onclick="selecionar('${x.c}')">
+        <div class="drop-code">${x.c}</div>
+        <div class="drop-name">${x.n}</div>
+      </div>`
+    ).join('');
+  }
+  dd.style.display = 'block';
+}
+
+function selecionar(cod) {
+  selCnae = cnaeMap[cod];
+  if (!selCnae) return;
+  document.getElementById('searchInput').value = selCnae.c + ' — ' + selCnae.n;
+  document.getElementById('dropdown').style.display = 'none';
+  document.getElementById('searchCount').textContent = '';
+  document.getElementById('selCode').textContent = selCnae.c;
+  document.getElementById('selName').textContent = selCnae.n;
+  const bmap = {'Comércio e Serviço':'badge-cs','Armazenagem e Logística':'badge-al','Industria':'badge-in','Hotelaria':'badge-ht','Institucional':'badge-it'};
+  const badge = document.getElementById('selBadge');
+  badge.className = 'badge ' + (bmap[selCnae.u]||'badge-cs');
+  badge.textContent = selCnae.u;
+  document.getElementById('selectedBox').style.display = 'block';
+  document.getElementById('cardZona').style.display = 'block';
+  document.getElementById('resultCard').style.display = 'none';
+  selZona = null; selArea = null;
+  document.getElementById('areaInput').value = '';
+  document.getElementById('tipoPreview').style.display = 'none';
+  // Mostra passo 3 só para categorias com tipos
+  const comTipo = ['Comércio e Serviço','Armazenagem e Logística','Industria'];
+  document.getElementById('cardArea').style.display = comTipo.includes(selCnae.u) ? 'block' : 'none';
+  renderZonas();
+}
+
+function renderZonas() {
+  document.getElementById('zonaWrap').innerHTML = ZONAS.map(z =>
+    `<button class="zona-chip" onclick="escolherZona('${z}',this)">${z}</button>`
+  ).join('');
+}
+
+function escolherZona(zona, el) {
+  selZona = zona;
+  document.querySelectorAll('.zona-chip').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  tentarMostrar();
+}
+
+function onAreaChange(val) {
+  selArea = val ? parseFloat(val) : null;
+  // Atualiza preview do tipo
+  const preview = document.getElementById('tipoPreview');
+  if (selArea !== null && selCnae) {
+    const info = getTipoInfo(selCnae.u, selArea);
+    if (info && info.tipo) {
+      preview.style.display = 'block';
+      preview.innerHTML = `Tipo identificado: <strong style="color:var(--text)">${info.label}</strong> <span style="color:var(--muted)">(${info.hint})</span>`;
+    } else if (info && !info.tipo) {
+      preview.style.display = 'block';
+      preview.innerHTML = `<span style="color:var(--red)">${info.hint}</span>`;
+    } else {
+      preview.style.display = 'none';
+    }
+  } else {
+    preview.style.display = 'none';
+  }
+  tentarMostrar();
+}
+
+function tentarMostrar() {
+  const comTipo = ['Comércio e Serviço','Armazenagem e Logística','Industria'];
+  // Se categoria sem tipo, só precisa de zona
+  if (selCnae && !comTipo.includes(selCnae.u)) {
+    if (selZona) mostrarResultado();
+    return;
+  }
+  // Categoria com tipo: precisa de zona e área
+  if (selCnae && selZona && selArea !== null) mostrarResultado();
+}
+
+function mostrarResultado() {
+  if (!selCnae || !selZona) return;
+  const u = selCnae.u;
+  const comTipo = ['Comércio e Serviço','Armazenagem e Logística','Industria'];
+  const card = document.getElementById('resultCard');
+
+  document.getElementById('rNome').textContent = selCnae.c + ' — ' + selCnae.n;
+  document.getElementById('rTipo').textContent = u;
+  document.getElementById('rZona').textContent = selZona;
+
+  // Categorias sem tipo definido por área
+  if (!comTipo.includes(u)) {
+    document.getElementById('rTipoNum').textContent = '—';
+    document.getElementById('rArea').textContent = '—';
+    const st = document.getElementById('rStatus');
+    st.textContent = 'Verificação não disponível';
+    st.className = 'status-pill st-nc';
+    const obs = document.getElementById('rObs');
+    obs.textContent = 'Hotelaria e Institucional não possuem verificação automática de zoneamento neste app. Consulte o Plano Diretor (Anexo III, Tabela de Uso do Solo).';
+    obs.className = 'obs-box';
+    card.style.display = 'block';
+    card.scrollIntoView({behavior:'smooth',block:'nearest'});
+    return;
+  }
+
+  if (selArea === null) return;
+  const info = getTipoInfo(u, selArea);
+
+  if (!info || !info.tipo) {
+    document.getElementById('rTipoNum').textContent = '—';
+    document.getElementById('rArea').textContent = selArea + ' m²';
+    const st = document.getElementById('rStatus');
+    st.textContent = 'Área fora do intervalo';
+    st.className = 'status-pill st-nc';
+    const obs = document.getElementById('rObs');
+    obs.textContent = info ? info.hint : 'Área não enquadrada nos critérios do Plano Diretor.';
+    obs.className = 'obs-box';
+    card.style.display = 'block';
+    card.scrollIntoView({behavior:'smooth',block:'nearest'});
+    return;
+  }
+
+  document.getElementById('rTipoNum').textContent = 'Tipo ' + info.tipo;
+  document.getElementById('rArea').textContent = selArea + ' m²';
+
+  const key = nk(selZona);
+  const sit = ZN[info.key][key] || 'NC';
+  const st = document.getElementById('rStatus');
+  const cls = {PERMITIDO:'st-permitido',PERMISSÍVEL:'st-permissivel',PROIBIDO:'st-proibido',NC:'st-nc'};
+  st.textContent = sit;
+  st.className = 'status-pill ' + (cls[sit]||'st-nc');
+
+  const catLabel = u === 'Industria' ? 'Indústria' : u;
+  const obs = document.getElementById('rObs');
+  const fn = OBS_TEXTO[sit];
+  obs.textContent = fn ? fn(catLabel, 'Tipo ' + info.tipo) : '';
+  const ocls = {PERMITIDO:'obs-box obs-green',PERMISSÍVEL:'obs-box obs-amber',PROIBIDO:'obs-box obs-red',NC:'obs-box'};
+  obs.className = ocls[sit] || 'obs-box';
+  card.style.display = 'block';
+  card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function limpar() {
+  selCnae = null; selZona = null; selArea = null;
+  document.getElementById('searchInput').value = '';
+  document.getElementById('areaInput').value = '';
+  document.getElementById('selectedBox').style.display = 'none';
+  document.getElementById('cardZona').style.display = 'none';
+  document.getElementById('cardArea').style.display = 'none';
+  document.getElementById('tipoPreview').style.display = 'none';
+  document.getElementById('resultCard').style.display = 'none';
+  document.getElementById('searchCount').textContent = '';
+  document.getElementById('dropdown').style.display = 'none';
+}
+
+// Fechar dropdown clicando fora
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap') && !e.target.closest('.dropdown')) {
+    document.getElementById('dropdown').style.display = 'none';
+  }
+});
+
+// Toggle tema
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const html = document.documentElement;
+  const isLight = html.getAttribute('data-theme') === 'light';
+  html.setAttribute('data-theme', isLight ? 'dark' : 'light');
+  document.getElementById('themeBtn').textContent = isLight ? '🌙' : '☀️';
+  localStorage.setItem('seplan-viabilidade-theme', isLight ? 'dark' : 'light');
+});
+
+// Restaurar tema salvo
+(function(){
+  const saved = localStorage.getItem('seplan-viabilidade-theme');
+  if (saved) {
+    document.documentElement.setAttribute('data-theme', saved);
+    document.getElementById('themeBtn').textContent = saved === 'light' ? '☀️' : '🌙';
+  }
+})();
+</script>
+</body>
+</html>
