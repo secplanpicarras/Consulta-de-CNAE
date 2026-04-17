@@ -366,7 +366,7 @@ body {
       <div class="sel-name" id="selName"></div>
       <div class="sel-bottom">
         <span class="badge" id="selBadge"></span>
-        <button class="clear-btn" onclick="limpar()">× Limpar</button>
+        <button class="clear-btn" onclick="limpar()">Nova consulta</button>
       </div>
     </div>
   </div>
@@ -481,12 +481,28 @@ CNAES.forEach(x => cnaeMap[x.c] = x);
 
 let selCnae = null, selZona = null, selArea = null;
 
+function normalizarCodigo(s) {
+  // Remove pontos, espaços e traços extras para comparação
+  // Ex: "52.31-1" => "52311", "5231-1" => "52311"
+  return s.replace(/[\.\s]/g, '').toLowerCase();
+}
+
 function buscar(q) {
   const dd = document.getElementById('dropdown');
   const cnt = document.getElementById('searchCount');
   if (!q || q.length < 2) { dd.style.display='none'; cnt.textContent=''; return; }
   const ql = q.toLowerCase();
-  const hits = CNAES.filter(x => x.c.toLowerCase().includes(ql) || x.n.toLowerCase().includes(ql)).slice(0, 60);
+  const qnorm = normalizarCodigo(q);
+  const hits = CNAES.filter(x => {
+    // Busca por nome
+    if (x.n.toLowerCase().includes(ql)) return true;
+    // Busca por código normalizado (prefixo ou contém)
+    const cnorm = normalizarCodigo(x.c);
+    if (cnorm.startsWith(qnorm) || cnorm.includes(qnorm)) return true;
+    // Busca direta no código original
+    if (x.c.toLowerCase().includes(ql)) return true;
+    return false;
+  }).slice(0, 80);
   cnt.textContent = hits.length ? hits.length + (hits.length>1?' resultados':' resultado') : '';
   if (!hits.length) {
     dd.innerHTML = '<div class="drop-empty">Nenhum CNAE encontrado</div>';
